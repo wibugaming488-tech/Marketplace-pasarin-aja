@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasarin — Jual Beli Akun, Jasa & Barang</title>
+<style>
+  :root{
+    --cream:#FBF6EE;
+    --paper:#FFFFFF;
+    --ink:#23241F;
+    --ink-soft:#6B6A63;
+    --terracotta:#D9603B;
+    --terracotta-dark:#B8472A;
+    --money:#2E6F4E;
+    --money-light:#E6F2EA;
+    --line:#E7E0D2;
+    --gold:#E8B23B;
+    --danger:#C0392B;
+    --radius:14px;
+    --shadow: 0 4px 16px rgba(35,36,31,0.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Helvetica Neue', Arial, sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  h1,h2,h3,h4{
+    font-family:'Georgia', 'Times New Roman', serif;
+    letter-spacing:-0.01em;
+  }
+  .hidden{display:none !important;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    position:sticky;
+    top:0;
+    z-index:50;
+    flex-wrap:wrap;
+  }
+  .brand{
+    font-family:'Georgia', serif;
+    font-size:24px;
+    font-weight:700;
+    color:var(--terracotta-dark);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .brand span.dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--money);
+    display:inline-block;
+  }
+  .topbar-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .saldo-pill{
+    background:var(--money-light);
+    color:var(--money);
+    border:1px solid #cfe6da;
+    border-radius:999px;
+    padding:8px 16px;
+    font-weight:700;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .saldo-pill:hover{background:#dcefe4;}
+  .saldo-pill small{
+    font-weight:400;
+    color:var(--ink-soft);
+    font-size:12px;
+  }
+  .btn{
+    border:none;
+    border-radius:10px;
+    padding:10px 18px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+    font-family:inherit;
+  }
+  .btn-primary{background:var(--terracotta); color:#fff;}
+  .btn-primary:hover{background:var(--terracotta-dark);}
+  .btn-secondary{background:var(--paper); color:var(--ink); border:1px solid var(--line);}
+  .btn-secondary:hover{background:var(--cream);}
+  .btn-money{background:var(--money); color:#fff;}
+  .btn-money:hover{background:#245c40;}
+  .btn-danger{background:transparent; color:var(--danger); border:1px solid #f0c9c2;}
+  .btn-danger:hover{background:#fdf0ee;}
+  .btn-block{width:100%;}
+  .btn-sm{padding:6px 12px; font-size:13px;}
+
+  /* ===== LAYOUT ===== */
+  .app-wrap{
+    max-width:1200px;
+    margin:0 auto;
+    padding:24px 20px 80px;
+  }
+  .hero{
+    background:linear-gradient(135deg, var(--terracotta) 0%, var(--gold) 130%);
+    border-radius:var(--radius);
+    padding:32px 28px;
+    color:#fff;
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero h1{
+    font-size:30px;
+    margin-bottom:6px;
+  }
+  .hero p{
+    font-size:14px;
+    opacity:.92;
+    max-width:480px;
+  }
+  .hero-tag{
+    position:absolute;
+    right:24px;
+    top:24px;
+    background:rgba(255,255,255,0.18);
+    border:1px solid rgba(255,255,255,0.35);
+    border-radius:999px;
+    padding:6px 14px;
+    font-size:12px;
+    font-weight:600;
+  }
+
+  /* tabs */
+  .cat-tabs{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .cat-tab{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:9px 18px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s;
+    color:var(--ink-soft);
+  }
+  .cat-tab.active{
+    background:var(--ink);
+    color:var(--cream);
+    border-color:var(--ink);
+  }
+
+  .toolbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .search-box{
+    flex:1;
+    min-width:200px;
+    padding:11px 16px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:14px;
+    background:var(--paper);
+    font-family:inherit;
+  }
+  .search-box:focus{outline:2px solid var(--terracotta); outline-offset:1px;}
+
+  /* product grid */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    transition:.15s;
+    cursor:pointer;
+  }
+  .card:hover{transform:translateY(-3px); box-shadow:0 8px 20px rgba(35,36,31,0.10);}
+  .card-img{
+    width:100%;
+    aspect-ratio:4/3;
+    object-fit:cover;
+    background:var(--cream);
+    display:block;
+  }
+  .card-img-placeholder{
+    width:100%;
+    aspect-ratio:4/3;
+    background:linear-gradient(135deg,#f1ece1,#e7dfcd);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--ink-soft);
+    font-size:12px;
+  }
+  .card-body{
+    padding:12px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    flex:1;
+  }
+  .card-cat{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--terracotta);
+    font-weight:700;
+  }
+  .card-title{
+    font-size:15px;
+    font-weight:700;
+    font-family:'Georgia', serif;
+    line-height:1.3;
+  }
+  .card-price{
+    font-size:16px;
+    font-weight:800;
+    color:var(--money);
+    margin-top:auto;
+  }
+  .card-seller{
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--ink-soft);
+  }
+  .empty-state h3{margin-bottom:6px; color:var(--ink);}
+
+  /* ===== AUTH SCREEN ===== */
+  .auth-wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .auth-card{
+    background:var(--paper);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:40px 36px;
+    width:100%;
+    max-width:400px;
+    border:1px solid var(--line);
+  }
+  .auth-card .brand{justify-content:center; margin-bottom:6px; font-size:28px;}
+  .auth-sub{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    margin-bottom:24px;
+  }
+  .field{
+    margin-bottom:14px;
+  }
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    padding:11px 14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-size:14px;
+    font-family:inherit;
+    background:var(--cream);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{
+    outline:2px solid var(--terracotta);
+    outline-offset:1px;
+    background:#fff;
+  }
+  .auth-switch{
+    text-align:center;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-top:16px;
+  }
+  .auth-switch a{
+    color:var(--terracotta-dark);
+    font-weight:600;
+    cursor:pointer;
+    text-decoration:none;
+  }
+  .auth-error{
+    background:#fdf0ee;
+    color:var(--danger);
+    border:1px solid #f0c9c2;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:13px;
+    margin-bottom:12px;
+  }
+  .auth-note{
+    background:var(--money-light);
+    color:#1f4f37;
+    border:1px solid #cfe6da;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:12px;
+    margin-top:14px;
+    line-height:1.5;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(35,36,31,0.45);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:200;
+    padding:16px;
+  }
+  .modal{
+    background:var(--paper);
+    border-radius:var(--radius);
+    padding:28px;
+    width:100%;
+    max-width:440px;
+    max-height:90vh;
+    overflow-y:auto;
+    box-shadow:0 16px 40px rgba(0,0,0,0.18);
+  }
+  .modal-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .modal-header h2{font-size:20px;}
+  .modal-close{
+    background:none;
+    border:none;
+    font-size:22px;
+    cursor:pointer;
+    color:var(--ink-soft);
+    line-height:1;
+  }
+
+  /* saldo card in modal */
+  .saldo-display{
+    background:linear-gradient(135deg, var(--money) 0%, #4a9b76 100%);
+    border-radius:12px;
+    padding:20px;
+    color:#fff;
+    margin-bottom:18px;
+  }
+  .saldo-display .label{font-size:12px; opacity:.85; margin-bottom:4px;}
+  .saldo-display .amount{font-size:30px; font-weight:800; font-family:'Georgia',serif;}
+
+  .topup-options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .topup-chip{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px;
+    text-align:center;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    background:var(--cream);
+    transition:.15s;
+  }
+  .topup-chip:hover, .topup-chip.selected{
+    border-color:var(--money);
+    background:var(--money-light);
+    color:var(--money);
+  }
+  .ewallet-options{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .ewallet-chip{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    background:var(--cream);
+  }
+  .ewallet-chip.selected{
+    border-color:var(--terracotta);
+    background:#fdf0ec;
+    color:var(--terracotta-dark);
+  }
+
+  /* transaction history */
+  .tx-list{
+    margin-top:16px;
+    border-top:1px solid var(--line);
+    padding-top:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-height:180px;
+    overflow-y:auto;
+  }
+  .tx-item{
+    display:flex;
+    justify-content:space-between;
+    font-size:13px;
+    padding:6px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .tx-item:last-child{border-bottom:none;}
+  .tx-item .tx-name{font-weight:600;}
+  .tx-item .tx-date{font-size:11px; color:var(--ink-soft); display:block;}
+  .tx-plus{color:var(--money); font-weight:700;}
+  .tx-minus{color:var(--danger); font-weight:700;}
+
+  /* ===== PRODUCT DETAIL ===== */
+  .detail-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  @media (max-width:700px){
+    .detail-grid{grid-template-columns:1fr;}
+  }
+  .detail-img{
+    width:100%;
+    border-radius:var(--radius);
+    aspect-ratio:4/3;
+    object-fit:cover;
+    background:var(--cream);
+  }
+  .detail-img-placeholder{
+    width:100%;
+    border-radius:var(--radius);
+    aspect-ratio:4/3;
+    background:linear-gradient(135deg,#f1ece1,#e7dfcd);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--ink-soft);
+    font-size:13px;
+  }
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:16px;
+  }
+  .back-link:hover{color:var(--ink);}
+  .detail-price{
+    font-size:28px;
+    font-weight:800;
+    color:var(--money);
+    font-family:'Georgia',serif;
+    margin:8px 0;
+  }
+  .detail-meta{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:16px;
+    line-height:1.6;
+  }
+  .detail-desc{
+    font-size:14px;
+    line-height:1.7;
+    margin-bottom:20px;
+    white-space:pre-wrap;
+  }
+  .seller-box{
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .seller-info{display:flex; align-items:center; gap:10px;}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:var(--terracotta);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .action-row{display:flex; gap:10px; flex-wrap:wrap;}
+
+  /* ===== CHAT ===== */
+  .chat-fab{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    background:var(--terracotta);
+    color:#fff;
+    width:56px;
+    height:56px;
+    border-radius:50%;
+    border:none;
+    font-size:24px;
+    cursor:pointer;
+    box-shadow:0 6px 18px rgba(217,96,59,0.4);
+    z-index:90;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .chat-badge{
+    position:absolute;
+    top:-4px; right:-4px;
+    background:var(--danger);
+    color:#fff;
+    border-radius:50%;
+    width:18px; height:18px;
+    font-size:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700;
+  }
+  .chat-panel{
+    position:fixed;
+    bottom:22px;
+    right:22px;
+    width:360px;
+    max-width:calc(100vw - 32px);
+    height:520px;
+    max-height:calc(100vh - 100px);
+    background:var(--paper);
+    border-radius:var(--radius);
+    box-shadow:0 16px 40px rgba(0,0,0,0.2);
+    display:flex;
+    z-index:100;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .chat-list-col{
+    width:130px;
+    border-right:1px solid var(--line);
+    background:var(--cream);
+    overflow-y:auto;
+    flex-shrink:0;
+  }
+  .chat-list-header{
+    padding:12px 10px;
+    font-size:12px;
+    font-weight:700;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .chat-list-header button{
+    background:none; border:none; cursor:pointer; font-size:16px; color:var(--ink-soft);
+  }
+  .chat-thread-item{
+    padding:10px 10px;
+    font-size:12px;
+    cursor:pointer;
+    border-bottom:1px solid var(--line);
+    font-weight:600;
+  }
+  .chat-thread-item.active{background:var(--paper);}
+  .chat-thread-item:hover{background:#f4eee0;}
+  .chat-main-col{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+  .chat-header{
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+    font-weight:700;
+    font-size:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .chat-header button{
+    background:none; border:none; cursor:pointer; font-size:18px; color:var(--ink-soft);
+  }
+  .chat-messages{
+    flex:1;
+    overflow-y:auto;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .chat-msg{
+    max-width:78%;
+    padding:8px 12px;
+    border-radius:12px;
+    font-size:13px;
+    line-height:1.4;
+    word-break:break-word;
+  }
+  .chat-msg.me{
+    align-self:flex-end;
+    background:var(--terracotta);
+    color:#fff;
+    border-bottom-right-radius:3px;
+  }
+  .chat-msg.them{
+    align-self:flex-start;
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-bottom-left-radius:3px;
+  }
+  .chat-empty{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--ink-soft);
+    font-size:13px;
+    text-align:center;
+    padding:20px;
+  }
+  .chat-input-row{
+    border-top:1px solid var(--line);
+    padding:10px;
+    display:flex;
+    gap:8px;
+  }
+  .chat-input-row input{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:9px 14px;
+    font-size:13px;
+    font-family:inherit;
+    background:var(--cream);
+  }
+  .chat-input-row input:focus{outline:2px solid var(--terracotta); outline-offset:1px;}
+  .chat-input-row button{
+    background:var(--terracotta);
+    color:#fff;
+    border:none;
+    border-radius:20px;
+    width:40px;
+    height:40px;
+    cursor:pointer;
+    font-size:16px;
+  }
+
+  /* ===== SELL FORM ===== */
+  .image-upload{
+    border:2px dashed var(--line);
+    border-radius:10px;
+    padding:20px;
+    text-align:center;
+    cursor:pointer;
+    background:var(--cream);
+    font-size:13px;
+    color:var(--ink-soft);
+    transition:.15s;
+  }
+  .image-upload:hover{border-color:var(--terracotta);}
+  .image-preview-grid{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .image-preview{
+    position:relative;
+    width:72px; height:72px;
+    border-radius:8px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .image-preview img{width:100%; height:100%; object-fit:cover;}
+  .image-preview .remove-img{
+    position:absolute; top:2px; right:2px;
+    background:rgba(0,0,0,0.55);
+    color:#fff;
+    border:none;
+    border-radius:50%;
+    width:18px; height:18px;
+    font-size:11px;
+    cursor:pointer;
+    line-height:1;
+  }
+
+  /* my listings */
+  .mylist-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px 14px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .mylist-row img, .mylist-row .ph{
+    width:48px;height:48px;border-radius:8px;object-fit:cover;flex-shrink:0;
+    background:var(--cream);
+  }
+  .mylist-row .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink-soft);}
+  .mylist-info{flex:1; min-width:120px;}
+  .mylist-info .t{font-weight:700; font-size:13px;}
+  .mylist-info .p{font-size:12px; color:var(--money); font-weight:700;}
+
+  .section-title{
+    font-size:18px;
+    margin-bottom:14px;
+    margin-top:28px;
+  }
+  .info-banner{
+    background:#fff7e8;
+    border:1px solid #f1ddae;
+    color:#7a5c12;
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:12px;
+    margin-bottom:16px;
+    line-height:1.5;
+  }
+
+  footer{
+    text-align:center;
+    padding:30px 20px;
+    color:var(--ink-soft);
+    font-size:12px;
+    border-top:1px solid var(--line);
+    margin-top:30px;
+  }
+
+  ::-webkit-scrollbar{width:6px; height:6px;}
+  ::-webkit-scrollbar-thumb{background:#d9d2c2; border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Pasarin</div>
+    <p class="auth-sub">Marketplace jual beli akun, jasa &amp; barang</p>
+
+    <div id="authError" class="auth-error hidden"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="nama@email.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+      <div class="auth-switch">Belum punya akun? <a id="toRegister">Daftar di sini</a></div>
+    </form>
+
+    <!-- REGISTER FORM -->
+    <form id="registerForm" class="hidden">
+      <div class="field">
+        <label for="regName">Nama tampilan</label>
+        <input type="text" id="regName" placeholder="Nama kamu" required>
+      </div>
+      <div class="field">
+        <label for="regEmail">Email</label>
+        <input type="email" id="regEmail" placeholder="nama@email.com" required>
+      </div>
+      <div class="field">
+        <label for="regPassword">Password</label>
+        <input type="password" id="regPassword" placeholder="Minimal 6 karakter" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Daftar</button>
+      <div class="auth-switch">Sudah punya akun? <a id="toLogin">Masuk di sini</a></div>
+    </form>
+
+    <div class="auth-note">
+      Akun &amp; saldo disimpan di browser ini (localStorage). Top up saldo bersifat simulasi untuk keperluan demo, tidak ada uang asli yang terlibat.
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="mainApp" class="hidden">
+
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span>Pasarin</div>
+    <div class="topbar-right">
+      <div class="saldo-pill" id="saldoPill" title="Klik untuk kelola saldo">
+        💰 Saldo Anda: <span id="saldoAmount">Rp 0</span>
+      </div>
+      <button class="btn btn-primary btn-sm" id="navJual">+ Jual</button>
+      <button class="btn btn-secondary btn-sm" id="navListings">Listing Saya</button>
+      <span style="font-size:13px; color:var(--ink-soft); margin-left:4px;" id="welcomeUser"></span>
+      <button class="btn btn-secondary btn-sm" id="logoutBtn">Keluar</button>
+    </div>
+  </div>
+
+  <div class="app-wrap">
+
+    <!-- ===== HOME VIEW ===== -->
+    <div id="viewHome">
+      <div class="hero">
+        <span class="hero-tag">Terbuka untuk umum</span>
+        <h1>Jual &amp; beli apa saja, aman dan mudah.</h1>
+        <p>Temukan akun game, jasa freelance, atau barang bekas/baru dari sesama pengguna. Top up saldo, chat penjual, dan transaksi langsung dari sini.</p>
+      </div>
+
+      <div class="cat-tabs">
+        <div class="cat-tab active" data-cat="Semua">Semua</div>
+        <div class="cat-tab" data-cat="Akun">Akun</div>
+        <div class="cat-tab" data-cat="Jasa">Jasa</div>
+        <div class="cat-tab" data-cat="Barang">Barang</div>
+      </div>
+
+      <div class="toolbar">
+        <input type="text" class="search-box" id="searchInput" placeholder="Cari produk, jasa, atau akun...">
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <h3>Belum ada produk</h3>
+        <p>Jadilah yang pertama jual sesuatu di kategori ini.</p>
+      </div>
+    </div>
+
+    <!-- ===== DETAIL VIEW ===== -->
+    <div id="viewDetail" class="hidden">
+      <div class="back-link" id="backToHome">← Kembali ke daftar</div>
+      <div class="detail-grid">
+        <div id="detailImageWrap"></div>
+        <div>
+          <div class="card-cat" id="detailCat"></div>
+          <h2 id="detailTitle" style="font-size:24px; margin-bottom:6px;"></h2>
+          <div class="detail-price" id="detailPrice"></div>
+          <div class="detail-meta" id="detailMeta"></div>
+          <div class="seller-box">
+            <div class="seller-info">
+              <div class="avatar" id="sellerAvatar"></div>
+              <div>
+                <div style="font-weight:700; font-size:13px;" id="sellerName"></div>
+                <div style="font-size:11px; color:var(--ink-soft);">Penjual</div>
+              </div>
+            </div>
+          </div>
+          <div class="detail-desc" id="detailDesc"></div>
+          <div class="action-row" id="detailActions"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SELL VIEW ===== -->
+    <div id="viewSell" class="hidden">
+      <div class="back-link" id="backFromSell">← Kembali</div>
+      <h2 style="margin-bottom:16px;">Jual Akun / Jasa / Barang</h2>
+      <div class="info-banner">Foto bersifat opsional namun sangat disarankan agar pembeli lebih percaya. Maksimal 4 foto.</div>
+      <form id="sellForm" style="max-width:520px;">
+        <div class="field">
+          <label for="sellCategory">Kategori</label>
+          <select id="sellCategory" required>
+            <option value="Akun">Akun</option>
+            <option value="Jasa">Jasa</option>
+            <option value="Barang">Barang</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sellTitle">Judul</label>
+          <input type="text" id="sellTitle" placeholder="Contoh: Akun Mobile Legends Mythic, Full Skin" required>
+        </div>
+        <div class="field">
+          <label for="sellPrice">Harga (Rp)</label>
+          <input type="number" id="sellPrice" placeholder="150000" min="0" required>
+        </div>
+        <div class="field">
+          <label for="sellDesc">Deskripsi</label>
+          <textarea id="sellDesc" rows="4" placeholder="Jelaskan detail produk, kondisi, cara pengiriman/pengiriman akun, dll." required></textarea>
+        </div>
+        <div class="field">
+          <label>Foto (opsional)</label>
+          <div class="image-upload" id="imageUploadBox">
+            📷 Klik untuk pilih foto (bisa lebih dari satu)
+            <input type="file" id="imageInput" accept="image/*" multiple style="display:none;">
+          </div>
+          <div class="image-preview-grid" id="imagePreviewGrid"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Pasang Iklan</button>
+      </form>
+    </div>
+
+    <!-- ===== MY LISTINGS VIEW ===== -->
+    <div id="viewListings" class="hidden">
+      <div class="back-link" id="backFromListings">← Kembali</div>
+      <h2 style="margin-bottom:16px;">Listing Saya</h2>
+      <div id="myListingsContainer"></div>
+    </div>
+
+  </div>
+
+  <footer>Pasarin — Marketplace komunitas. Top up saldo bersifat simulasi (demo), bukan transaksi finansial nyata.</footer>
+
+  <!-- Chat FAB -->
+  <button class="chat-fab" id="chatFab">
+    💬
+    <span class="chat-badge hidden" id="chatBadge">0</span>
+  </button>
+
+  <!-- Chat Panel -->
+  <div class="chat-panel hidden" id="chatPanel">
+    <div class="chat-list-col">
+      <div class="chat-list-header">
+        <span>Chat</span>
+        <button id="closeChatPanel">✕</button>
+      </div>
+      <div id="chatThreadList"></div>
+    </div>
+    <div class="chat-main-col">
+      <div class="chat-header">
+        <span id="chatWithName">Pilih percakapan</span>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-empty">Pilih percakapan di sebelah kiri, atau mulai chat dari halaman produk.</div>
+      </div>
+      <div class="chat-input-row hidden" id="chatInputRow">
+        <input type="text" id="chatInput" placeholder="Tulis pesan...">
+        <button id="sendChatBtn">➤</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SALDO MODAL ============ -->
+<div class="modal-overlay hidden" id="saldoModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Saldo Saya</h2>
+      <button class="modal-close" id="closeSaldoModal">✕</button>
+    </div>
+    <div class="saldo-display">
+      <div class="label">Saldo Anda</div>
+      <div class="amount" id="modalSaldoAmount">Rp 0</div>
+    </div>
+
+    <h3 style="font-size:14px; margin-bottom:10px;">Top Up Saldo</h3>
+    <div class="topup-options" id="topupOptions">
+      <div class="topup-chip" data-amount="20000">Rp 20.000</div>
+      <div class="topup-chip" data-amount="50000">Rp 50.000</div>
+      <div class="topup-chip" data-amount="100000">Rp 100.000</div>
+      <div class="topup-chip" data-amount="250000">Rp 250.000</div>
+    </div>
+    <div class="field">
+      <label for="customTopup">Atau jumlah lain (Rp)</label>
+      <input type="number" id="customTopup" placeholder="Masukkan jumlah" min="1000">
+    </div>
+
+    <h3 style="font-size:14px; margin:14px 0 10px;">Pilih E-Wallet</h3>
+    <div class="ewallet-options" id="ewalletOptions">
+      <div class="ewallet-chip selected" data-wallet="GoPay">GoPay</div>
+      <div class="ewallet-chip" data-wallet="OVO">OVO</div>
+      <div class="ewallet-chip" data-wallet="DANA">DANA</div>
+      <div class="ewallet-chip" data-wallet="ShopeePay">ShopeePay</div>
+    </div>
+
+    <button class="btn btn-money btn-block" id="confirmTopup">Top Up Sekarang</button>
+
+    <div class="tx-list" id="txList"></div>
+  </div>
+</div>
+
+<!-- ============ TRANSFER MODAL ============ -->
+<div class="modal-overlay hidden" id="transferModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Beli &amp; Transfer Saldo</h2>
+      <button class="modal-close" id="closeTransferModal">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--ink-soft); margin-bottom:14px;" id="transferInfo"></p>
+    <div class="field">
+      <label>Saldo Anda saat ini</label>
+      <input type="text" id="transferYourBalance" disabled>
+    </div>
+    <div id="transferError" class="auth-error hidden"></div>
+    <button class="btn btn-money btn-block" id="confirmTransfer">Konfirmasi &amp; Bayar dari Saldo</button>
+  </div>
+</div>
+
+<script>
+/* ==================== STORAGE HELPERS ==================== */
+const DB_KEYS = {
+  users: 'pasarin_users',
+  products: 'pasarin_products',
+  chats: 'pasarin_chats',
+  session: 'pasarin_session'
+};
+
+function loadDB(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+function saveDB(key, value){
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+let users = loadDB(DB_KEYS.users, {});
+let products = loadDB(DB_KEYS.products, []);
+let chats = loadDB(DB_KEYS.chats, {}); // key: sorted pair "userA|userB" -> [{from, text, ts}]
+let session = loadDB(DB_KEYS.session, null); // email of logged in user
+
+/* seed sample data if empty */
+function seedData(){
+  if(Object.keys(users).length === 0){
+    users['demo@pasarin.id'] = {
+      name:'Toko Demo', email:'demo@pasarin.id', password:'demo123', saldo:500000
+    };
+    saveDB(DB_KEYS.users, users);
+  }
+  if(products.length === 0){
+    products = [
+      {
+        id: 'p1', category:'Akun', title:'Akun Mobile Legends - Mythic, 80+ Skin',
+        price: 350000,
+        desc:'Akun ML rank Mythic Glory, lengkap dengan 80+ skin termasuk skin Collector. Email & password akan diserahkan setelah pembayaran. Garansi 7 hari.',
+        images: [],
+        seller:'demo@pasarin.id', createdAt: Date.now()-1000000
+      },
+      {
+        id: 'p2', category:'Jasa', title:'Jasa Desain Logo Profesional (3 Konsep)',
+        price: 150000,
+        desc:'Desain logo custom untuk brand/bisnis kamu. Termasuk 3 konsep awal, revisi hingga puas, dan file source (AI/PNG/SVG). Pengerjaan 2-4 hari.',
+        images: [],
+        seller:'demo@pasarin.id', createdAt: Date.now()-900000
+      },
+      {
+        id: 'p3', category:'Barang', title:'Sepatu Sneakers Putih Size 42 (Like New)',
+        price: 275000,
+        desc:'Sepatu sneakers warna putih, dipakai 2x saja, kondisi mulus seperti baru. Size 42. Dijual karena tidak sesuai ukuran.',
+        images: [],
+        seller:'demo@pasarin.id', createdAt: Date.now()-800000
+      }
+    ];
+    saveDB(DB_KEYS.products, products);
+  }
+}
+seedData();
+
+/* ==================== STATE ==================== */
+let currentCategory = 'Semua';
+let currentSearch = '';
+let pendingImages = []; // base64 strings for sell form
+let activeChatThread = null; // other user's email
+let viewingProductId = null; // for transfer modal context
+
+function currentUser(){
+  return session ? users[session] : null;
+}
+function formatRupiah(n){
+  return 'Rp ' + Number(n||0).toLocaleString('id-ID');
+}
+
+/* ==================== AUTH ==================== */
+const authScreen = document.getElementById('authScreen');
+const mainApp = document.getElementById('mainApp');
+const authError = document.getElementById('authError');
+
+document.getElementById('toRegister').onclick = () => {
+  document.getElementById('loginForm').classList.add('hidden');
+  document.getElementById('registerForm').classList.remove('hidden');
+  authError.classList.add('hidden');
+};
+document.getElementById('toLogin').onclick = () => {
+  document.getElementById('registerForm').classList.add('hidden');
+  document.getElementById('loginForm').classList.remove('hidden');
+  authError.classList.add('hidden');
+};
+
+document.getElementById('registerForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const password = document.getElementById('regPassword').value;
+
+  if(users[email]){
+    showAuthError('Email sudah terdaftar. Silakan masuk.');
+    return;
+  }
+  users[email] = { name, email, password, saldo: 0 };
+  saveDB(DB_KEYS.users, users);
+  session = email;
+  saveDB(DB_KEYS.session, session);
+  enterApp();
+});
+
+document.getElementById('loginForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  const u = users[email];
+  if(!u || u.password !== password){
+    showAuthError('Email atau password salah.');
+    return;
+  }
+  session = email;
+  saveDB(DB_KEYS.session, session);
+  enterApp();
+});
+
+function showAuthError(msg){
+  authError.textContent = msg;
+  authError.classList.remove('hidden');
+}
+
+document.getElementById('logoutBtn').onclick = () => {
+  session = null;
+  saveDB(DB_KEYS.session, null);
+  location.reload();
+};
+
+function enterApp(){
+  authScreen.classList.add('hidden');
+  mainApp.classList.remove('hidden');
+  const u = currentUser();
+  document.getElementById('welcomeUser').textContent = 'Halo, ' + (u.name || u.email);
+  refreshSaldoUI();
+  renderProducts();
+  renderChatThreadList();
+}
+
+if(session && users[session]){
+  enterApp();
+}
+
+/* ==================== SALDO / WALLET ==================== */
+function refreshSaldoUI(){
+  const u = currentUser();
+  if(!u) return;
+  const formatted = formatRupiah(u.saldo);
+  document.getElementById('saldoAmount').textContent = formatted;
+  document.getElementById('modalSaldoAmount').textContent = formatted;
+}
+
+document.getElementById('saldoPill').onclick = () => openSaldoModal();
+document.getElementById('closeSaldoModal').onclick = () => {
+  document.getElementById('saldoModal').classList.add('hidden');
+};
+
+function openSaldoModal(){
+  refreshSaldoUI();
+  renderTxList();
+  document.getElementById('saldoModal').classList.remove('hidden');
+  document.querySelectorAll('.topup-chip').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('customTopup').value='';
+}
+
+let selectedTopupAmount = null;
+document.querySelectorAll('.topup-chip').forEach(chip=>{
+  chip.onclick = () => {
+    document.querySelectorAll('.topup-chip').forEach(c=>c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedTopupAmount = Number(chip.dataset.amount);
+    document.getElementById('customTopup').value = selectedTopupAmount;
+  };
+});
+document.getElementById('customTopup').addEventListener('input', e=>{
+  document.querySelectorAll('.topup-chip').forEach(c=>c.classList.remove('selected'));
+  selectedTopupAmount = Number(e.target.value) || null;
+});
+
+let selectedWallet = 'GoPay';
+document.querySelectorAll('.ewallet-chip').forEach(chip=>{
+  chip.onclick = () => {
+    document.querySelectorAll('.ewallet-chip').forEach(c=>c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedWallet = chip.dataset.wallet;
+  };
+});
+
+document.getElementById('confirmTopup').onclick = () => {
+  const amount = Number(document.getElementById('customTopup').value) || selectedTopupAmount;
+  if(!amount || amount <= 0){
+    alert('Masukkan jumlah top up yang valid.');
+    return;
+  }
+  const u = currentUser();
+  u.saldo = (u.saldo||0) + amount;
+  u.tx = u.tx || [];
+  u.tx.unshift({type:'topup', amount, wallet:selectedWallet, ts:Date.now(), label:'Top up via '+selectedWallet});
+  saveDB(DB_KEYS.users, users);
+  refreshSaldoUI();
+  renderTxList();
+  selectedTopupAmount = null;
+  document.getElementById('customTopup').value='';
+  document.querySelectorAll('.topup-chip').forEach(c=>c.classList.remove('selected'));
+  alert('Top up berhasil! Saldo bertambah ' + formatRupiah(amount) + ' via ' + selectedWallet + '.');
+};
+
+function renderTxList(){
+  const u = currentUser();
+  const list = document.getElementById('txList');
+  const tx = (u.tx || []).slice(0, 10);
+  if(tx.length === 0){
+    list.innerHTML = '<div style="font-size:12px; color:var(--ink-soft); text-align:center;">Belum ada riwayat transaksi.</div>';
+    return;
+  }
+  list.innerHTML = tx.map(t=>{
+    const date = new Date(t.ts).toLocaleString('id-ID', {dateStyle:'short', timeStyle:'short'});
+    const isPlus = t.amount > 0;
+    return `<div class="tx-item">
+      <div><div class="tx-name">${t.label}</div><span class="tx-date">${date}</span></div>
+      <div class="${isPlus ? 'tx-plus':'tx-minus'}">${isPlus?'+':''}${formatRupiah(Math.abs(t.amount))}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ==================== CATEGORY / SEARCH ==================== */
+document.querySelectorAll('.cat-tab').forEach(tab=>{
+  tab.onclick = () => {
+    document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    currentCategory = tab.dataset.cat;
+    renderProducts();
+  };
+});
+document.getElementById('searchInput').addEventListener('input', e=>{
+  currentSearch = e.target.value.trim().toLowerCase();
+  renderProducts();
+});
+
+/* ==================== RENDER PRODUCT GRID ==================== */
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+  const empty = document.getElementById('emptyState');
+  let list = products.slice().sort((a,b)=>b.createdAt - a.createdAt);
+
+  if(currentCategory !== 'Semua'){
+    list = list.filter(p=>p.category === currentCategory);
+  }
+  if(currentSearch){
+    list = list.filter(p=>p.title.toLowerCase().includes(currentSearch) || p.desc.toLowerCase().includes(currentSearch));
+  }
+
+  if(list.length === 0){
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  grid.innerHTML = list.map(p=>{
+    const img = p.images && p.images[0]
+      ? `<img class="card-img" src="${p.images[0]}" alt="${escapeHtml(p.title)}">`
+      : `<div class="card-img-placeholder">Tidak ada foto</div>`;
+    const sellerName = users[p.seller] ? (users[p.seller].name || p.seller) : p.seller;
+    return `<div class="card" onclick="openDetail('${p.id}')">
+      ${img}
+      <div class="card-body">
+        <div class="card-cat">${p.category}</div>
+        <div class="card-title">${escapeHtml(p.title)}</div>
+        <div class="card-seller">oleh ${escapeHtml(sellerName)}</div>
+        <div class="card-price">${formatRupiah(p.price)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+/* ==================== VIEW NAVIGATION ==================== */
+const views = ['viewHome','viewDetail','viewSell','viewListings'];
+function showView(viewId){
+  views.forEach(v=>document.getElementById(v).classList.toggle('hidden', v!==viewId));
+}
+
+document.getElementById('navJual').onclick = () => {
+  pendingImages = [];
+  document.getElementById('imagePreviewGrid').innerHTML='';
+  document.getElementById('sellForm').reset();
+  showView('viewSell');
+};
+document.getElementById('backFromSell').onclick = () => showView('viewHome');
+
+document.getElementById('navListings').onclick = () => {
+  renderMyListings();
+  showView('viewListings');
+};
+document.getElementById('backFromListings').onclick = () => showView('viewHome');
+
+document.getElementById('backToHome').onclick = () => showView('viewHome');
+
+/* ==================== PRODUCT DETAIL ==================== */
+function openDetail(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  viewingProductId = id;
+
+  document.getElementById('detailCat').textContent = p.category;
+  document.getElementById('detailTitle').textContent = p.title;
+  document.getElementById('detailPrice').textContent = formatRupiah(p.price);
+  document.getElementById('detailDesc').textContent = p.desc;
+
+  const date = new Date(p.createdAt).toLocaleDateString('id-ID', {dateStyle:'medium'});
+  document.getElementById('detailMeta').textContent = `Diposting ${date}`;
+
+  const imgWrap = document.getElementById('detailImageWrap');
+  if(p.images && p.images.length){
+    imgWrap.innerHTML = `<img class="detail-img" src="${p.images[0]}" alt="${escapeHtml(p.title)}">
+      ${p.images.length>1 ? `<div class="image-preview-grid" style="margin-top:8px;">${p.images.slice(1).map(im=>`<div class="image-preview"><img src="${im}"></div>`).join('')}</div>` : ''}`;
+  }else{
+    imgWrap.innerHTML = `<div class="detail-img-placeholder">Tidak ada foto</div>`;
+  }
+
+  const seller = users[p.seller];
+  const sellerName = seller ? (seller.name || p.seller) : p.seller;
+  document.getElementById('sellerName').textContent = sellerName;
+  document.getElementById('sellerAvatar').textContent = sellerName.charAt(0).toUpperCase();
+
+  const actions = document.getElementById('detailActions');
+  const isOwner = currentUser().email === p.seller;
+  if(isOwner){
+    actions.innerHTML = `<button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Hapus Listing</button>`;
+  }else{
+    actions.innerHTML = `
+      <button class="btn btn-money" onclick="openTransferModal('${p.id}')">Beli (Bayar dari Saldo)</button>
+      <button class="btn btn-secondary" onclick="startChat('${p.seller}')">Chat Penjual</button>`;
+  }
+
+  showView('viewDetail');
+}
+
+function deleteProduct(id){
+  if(!confirm('Hapus listing ini?')) return;
+  products = products.filter(p=>p.id!==id);
+  saveDB(DB_KEYS.products, products);
+  showView('viewHome');
+  renderProducts();
+}
+
+/* ==================== TRANSFER / BUY (saldo -> seller) ==================== */
+document.getElementById('closeTransferModal').onclick = () => document.getElementById('transferModal').classList.add('hidden');
+
+function openTransferModal(id){
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  viewingProductId = id;
+  const u = currentUser();
+  document.getElementById('transferInfo').textContent =
+    `Kamu akan membeli "${p.title}" seharga ${formatRupiah(p.price)}. Saldo akan ditransfer ke penjual.`;
+  document.getElementById('transferYourBalance').value = formatRupiah(u.saldo);
+  document.getElementById('transferError').classList.add('hidden');
+  document.getElementById('transferModal').classList.remove('hidden');
+}
+
+document.getElementById('confirmTransfer').onclick = () => {
+  const p = products.find(x=>x.id===viewingProductId);
+  if(!p) return;
+  const buyer = currentUser();
+  const errBox = document.getElementById('transferError');
+
+  if(buyer.saldo < p.price){
+    errBox.textContent = 'Saldo tidak cukup. Silakan top up dahulu.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  // deduct buyer
+  buyer.saldo -= p.price;
+  buyer.tx = buyer.tx || [];
+  buyer.tx.unshift({type:'purchase', amount:-p.price, ts:Date.now(), label:'Beli: '+p.title});
+
+  // credit seller
+  const seller = users[p.seller];
+  if(seller){
+    seller.saldo = (seller.saldo||0) + p.price;
+    seller.tx = seller.tx || [];
+    seller.tx.unshift({type:'sale', amount:p.price, ts:Date.now(), label:'Terjual: '+p.title});
+  }
+
+  saveDB(DB_KEYS.users, users);
+  document.getElementById('transferModal').classList.add('hidden');
+  refreshSaldoUI();
+  alert('Pembayaran berhasil! Saldo telah ditransfer ke penjual. Hubungi penjual via chat untuk proses selanjutnya.');
+};
+
+/* ==================== SELL FORM / IMAGE UPLOAD ==================== */
+document.getElementById('imageUploadBox').onclick = () => document.getElementById('imageInput').click();
+
+document.getElementById('imageInput').addEventListener('change', e=>{
+  const files = Array.from(e.target.files).slice(0, 4 - pendingImages.length);
+  files.forEach(file=>{
+    if(pendingImages.length >= 4) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      pendingImages.push(ev.target.result);
+      renderImagePreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+});
+
+function renderImagePreviews(){
+  const grid = document.getElementById('imagePreviewGrid');
+  grid.innerHTML = pendingImages.map((img, i)=>
+    `<div class="image-preview"><img src="${img}"><button class="remove-img" onclick="removePendingImage(${i})">✕</button></div>`
+  ).join('');
+}
+function removePendingImage(i){
+  pendingImages.splice(i,1);
+  renderImagePreviews();
+}
+
+document.getElementById('sellForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const category = document.getElementById('sellCategory').value;
+  const title = document.getElementById('sellTitle').value.trim();
+  const price = Number(document.getElementById('sellPrice').value);
+  const desc = document.getElementById('sellDesc').value.trim();
+
+  const product = {
+    id: 'p' + Date.now(),
+    category, title, price, desc,
+    images: pendingImages.slice(),
+    seller: currentUser().email,
+    createdAt: Date.now()
+  };
+  products.unshift(product);
+  saveDB(DB_KEYS.products, products);
+
+  pendingImages = [];
+  document.getElementById('imagePreviewGrid').innerHTML='';
+  e.target.reset();
+
+  showView('viewHome');
+  renderProducts();
+  alert('Iklan berhasil dipasang!');
+});
+
+/* ==================== MY LISTINGS ==================== */
+function renderMyListings(){
+  const u = currentUser();
+  const mine = products.filter(p=>p.seller===u.email).sort((a,b)=>b.createdAt-a.createdAt);
+  const container = document.getElementById('myListingsContainer');
+  if(mine.length === 0){
+    container.innerHTML = `<div class="empty-state"><h3>Belum ada listing</h3><p>Tekan tombol "+ Jual" untuk memasang iklan pertamamu.</p></div>`;
+    return;
+  }
+  container.innerHTML = mine.map(p=>{
+    const thumb = p.images && p.images[0]
+      ? `<img src="${p.images[0]}">`
+      : `<div class="ph">No img</div>`;
+    return `<div class="mylist-row">
+      ${thumb}
+      <div class="mylist-info">
+        <div class="t">${escapeHtml(p.title)}</div>
+        <div class="p">${formatRupiah(p.price)} · ${p.category}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="openDetail('${p.id}')">Lihat</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteProductFromList('${p.id}')">Hapus</button>
+    </div>`;
+  }).join('');
+}
+function deleteProductFromList(id){
+  if(!confirm('Hapus listing ini?')) return;
+  products = products.filter(p=>p.id!==id);
+  saveDB(DB_KEYS.products, products);
+  renderMyListings();
+  renderProducts();
+}
+
+/* ==================== CHAT ==================== */
+function chatKey(a, b){
+  return [a,b].sort().join('|');
+}
+
+const chatFab = document.getElementById('chatFab');
+const chatPanel = document.getElementById('chatPanel');
+
+chatFab.onclick = () => {
+  chatPanel.classList.toggle('hidden');
+  if(!chatPanel.classList.contains('hidden')){
+    renderChatThreadList();
+    if(activeChatThread) openChatThread(activeChatThread);
+  }
+};
+document.getElementById('closeChatPanel').onclick = () => chatPanel.classList.add('hidden');
+
+function startChat(otherEmail){
+  if(otherEmail === currentUser().email){
+    alert('Tidak bisa chat dengan diri sendiri.');
+    return;
+  }
+  activeChatThread = otherEmail;
+  const key = chatKey(currentUser().email, otherEmail);
+  if(!chats[key]) chats[key] = [];
+  saveDB(DB_KEYS.chats, chats);
+  chatPanel.classList.remove('hidden');
+  renderChatThreadList();
+  openChatThread(otherEmail);
+}
+
+function renderChatThreadList(){
+  const me = currentUser().email;
+  const list = document.getElementById('chatThreadList');
+  const myThreads = Object.keys(chats).filter(k=>k.split('|').includes(me));
+
+  if(myThreads.length === 0){
+    list.innerHTML = `<div style="padding:10px; font-size:11px; color:var(--ink-soft);">Belum ada chat. Mulai dari halaman produk.</div>`;
+    return;
+  }
+
+  list.innerHTML = myThreads.map(key=>{
+    const other = key.split('|').find(e=>e!==me);
+    const name = users[other] ? (users[other].name || other) : other;
+    const active = activeChatThread === other ? 'active' : '';
+    return `<div class="chat-thread-item ${active}" onclick="openChatThread('${other}')">${escapeHtml(name)}</div>`;
+  }).join('');
+}
+
+function openChatThread(otherEmail){
+  activeChatThread = otherEmail;
+  renderChatThreadList();
+  const name = users[otherEmail] ? (users[otherEmail].name || otherEmail) : otherEmail;
+  document.getElementById('chatWithName').textContent = name;
+  document.getElementById('chatInputRow').classList.remove('hidden');
+  renderChatMessages();
+}
+
+function renderChatMessages(){
+  const me = currentUser().email;
+  const key = chatKey(me, activeChatThread);
+  const msgs = chats[key] || [];
+  const box = document.getElementById('chatMessages');
+
+  if(msgs.length === 0){
+    box.innerHTML = `<div class="chat-empty">Belum ada pesan. Sapa penjual/pembeli sekarang!</div>`;
+    return;
+  }
+  box.innerHTML = msgs.map(m=>{
+    const cls = m.from === me ? 'me' : 'them';
+    return `<div class="chat-msg ${cls}">${escapeHtml(m.text)}</div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+document.getElementById('sendChatBtn').onclick = sendChatMessage;
+document.getElementById('chatInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') sendChatMessage();
+});
+
+function sendChatMessage(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text || !activeChatThread) return;
+  const me = currentUser().email;
+  const key = chatKey(me, activeChatThread);
+  if(!chats[key]) chats[key] = [];
+  chats[key].push({from: me, text, ts: Date.now()});
+  saveDB(DB_KEYS.chats, chats);
+  input.value='';
+  renderChatMessages();
+}
+</script>
+</body>
+</html>
